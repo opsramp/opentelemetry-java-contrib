@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
   application
   id("com.gradleup.shadow")
@@ -46,6 +48,18 @@ testing {
   }
 }
 
+val waveShadowJar = tasks.register<ShadowJar>("waveShadowJar") {
+  archiveFileName.set("wave-jmx-scraper.jar")
+  from(sourceSets.main.get().output)
+  configurations = listOf(project.configurations.runtimeClasspath.get())
+  mergeServiceFiles()
+  duplicatesStrategy = DuplicatesStrategy.INCLUDE
+  manifest {
+    attributes["Main-Class"] = "com.cxwave.jmxscraper.multi.MultiTargetJmxScraper"
+    attributes["Implementation-Version"] = project.version
+  }
+}
+
 tasks {
   shadowJar {
     mergeServiceFiles()
@@ -86,6 +100,12 @@ tasks {
         maxRetries.set(5)
       }
     }
+  }
+
+  test {
+    dependsOn(waveShadowJar)
+    inputs.files(layout.files(waveShadowJar))
+    systemProperty("wave.shadow.jar.path", waveShadowJar.get().archiveFile.get().asFile.absolutePath)
   }
 
   // Because we reconfigure publishing to only include the shadow jar, the Gradle metadata is not correct.

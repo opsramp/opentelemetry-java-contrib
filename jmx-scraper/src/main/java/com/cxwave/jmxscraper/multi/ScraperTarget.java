@@ -66,10 +66,6 @@ public final class ScraperTarget implements AutoCloseable {
     this.properties = config.getProperties();
   }
 
-  public String getId() {
-    return id;
-  }
-
   /**
    * Effective {@code otel.*} properties this target is running with (used for live-reload diffing).
    */
